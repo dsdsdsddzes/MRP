@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>Emden | الصفحة الرئيسية</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',Tahoma}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:linear-gradient(135deg,#2b2d7c,#a13b6d);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+.container{
+  background:#fff;
+  width:100%;
+  max-width:430px;
+  border-radius:26px;
+  padding:30px;
+  box-shadow:0 25px 50px rgba(0,0,0,.3);
+  text-align:center;
+}
+
+h1{margin:0}
+p{color:#555;font-size:14px}
+
+button{
+  width:100%;
+  padding:14px;
+  margin-top:12px;
+  border:none;
+  border-radius:16px;
+  background:linear-gradient(135deg,#2b2d7c,#c04374);
+  color:#fff;
+  font-size:15px;
+  cursor:pointer;
+}
+
+button.secondary{
+  background:#f2f2f2;
+  color:#333;
+}
+
+.section{
+  margin-top:25px;
+  padding-top:15px;
+  border-top:1px solid #ddd;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border-radius:14px;
+  border:1px solid #ddd;
+}
+
+.msg{
+  margin-top:10px;
+  font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>👋 مرحبًا بك</h1>
+  <p>في نظام  للوظائف maroc_rp</p>
+
+  <button onclick="go('rols.html')">🎖️ الذهاب إلى صفحة الرتب</button>
+  <button onclick="go('taxi.html')">🚕 التسجيل في التاكسي</button>
+
+  <div class="section">
+    <h3>🪪 طلب هوية لاعب</h3>
+    <p>إذا ما عندك هوية لاعب في ماب Emden، قدّم طلبك هنا</p>
+
+    <input id="id_name" placeholder="الاسم">
+    <input id="id_age" placeholder="العمر">
+    <input id="id_username" placeholder="اسم المستخدم">
+    <input id="id_email" placeholder="البريد الإلكتروني">
+
+    <button class="secondary" onclick="sendIdentity()">إرسال طلب الهوية</button>
+    <div class="msg" id="id_msg"></div>
+  </div>
+
+</div>
+
+<script>
+const ID_WEBHOOK = "https://discordapp.com/api/webhooks/1458956673707409470/_vmBGip_tw4BvDaa-nGOm4nE0PKLvkcgZ3PwM8PfsB-RLZ195yCNMcUChgbQ4A3cB4Ix";
+
+function go(page){
+  window.location.href = page;
+}
+
+function sendIdentity(){
+  const name = id_name.value.trim();
+  const age = id_age.value.trim();
+  const username = id_username.value.trim();
+  const email = id_email.value.trim();
+
+  if(!name || !age || !username || !email){
+    id_msg.style.color = "red";
+    id_msg.innerText = "❌ الرجاء تعبئة جميع الحقول";
+    return;
+  }
+
+  const data = {
+    name,
+    age,
+    username,
+    email,
+    time: new Date().toLocaleString()
+  };
+
+  // حفظ الطلب في المتصفح
+  localStorage.setItem("identity_request", JSON.stringify(data));
+
+  // إرسال الطلب إلى Discord
+  fetch(ID_WEBHOOK,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      content:
+`🪪 طلب هوية جديد
+👤 الاسم: ${name}
+🎂 العمر: ${age}
+🧾 اسم المستخدم: ${username}
+📧 البريد: ${email}
+⏰ الوقت: ${data.time}`
+    })
+  });
+
+  id_msg.style.color = "green";
+  id_msg.innerText = "✅ تم إرسال طلب الهوية — راح تستلم الهوية بعد 6 ساعات";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>Emden — الرتب</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box;font-family:Segoe UI,Tahoma}
+body{
+  margin:0;
+  min-height:100vh;
+  background:linear-gradient(135deg,#2b2d7c,#a13b6d);
+  padding:30px;
+}
+.header{
+  color:#fff;
+  text-align:center;
+  margin-bottom:30px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:25px;
+  max-width:1100px;
+  margin:auto;
+}
+.card{
+  background:#fff;
+  border-radius:20px;
+  padding:20px;
+  text-align:center;
+  box-shadow:0 20px 40px rgba(0,0,0,.25);
+}
+.card img{
+  width:100%;
+  height:170px;
+  object-fit:cover;
+  border-radius:15px;
+}
+.card h3{margin:10px 0}
+.card button{
+  margin-top:10px;
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:14px;
+  background:linear-gradient(135deg,#2b2d7c,#c04374);
+  color:#fff;
+  font-size:15px;
+  cursor:pointer;
+}
+
+#formBox{
+  max-width:500px;
+  margin:40px auto;
+  background:#fff;
+  padding:20px;
+  border-radius:20px;
+  display:none;
+}
+#formBox input{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+#formBox button{
+  width:100%;
+  margin-top:15px;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  background:#2b2d7c;
+  color:#fff;
+  font-size:16px;
+}
+#msg{margin-top:10px;font-weight:bold}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h1> رتب MAROC_RP</h1>
+  <p>اختر الرتبة وسجّل</p>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <img src="police.jpg">
+    <h3>🚓 الشرطة</h3>
+    <button onclick="openForm('الشرطة')">تسجيل</button>
+  </div>
+
+  <div class="card">
+    <img src="pom.jpg">
+    <h3>🚒 الإطفاء</h3>
+    <button onclick="openForm('الإطفاء')">تسجيل</button>
+  </div>
+
+  <div class="card">
+    <img src="ombilonce.jpg">
+    <h3>🚑 الإسعاف</h3>
+    <button onclick="openForm('الإسعاف')">تسجيل</button>
+  </div>
+
+  <div class="card">
+    <img src="livr.jpg">
+    <h3>🚛 الشاحنات</h3>
+    <button onclick="openForm('الشاحنات')">تسجيل</button>
+  </div>
+</div>
+
+<!-- نموذج التسجيل -->
+<div id="formBox">
+  <h3 id="roleTitle"></h3>
+  <input id="name" placeholder="الاسم">
+  <input id="age" placeholder="العمر">
+  <input id="roblox" placeholder="اسم Roblox">
+  <input id="discord" placeholder="Discord ID">
+  <input id="email" placeholder="البريد الإلكتروني">
+
+  <button type="button" onclick="submitForm()">إرسال</button>
+  <div id="msg"></div>
+</div>
+
+<script>
+const WEBHOOK =
+"https://discordapp.com/api/webhooks/1458938000615669873/elXh80TYvc8N5c08QpYSO6eJzYwXaR268Wb0wgqRz2cTeW3c7EYpSc5EUnd6WNpwlvb8";
+
+let currentRole="";
+
+function openForm(role){
+  currentRole=role;
+  document.getElementById("roleTitle").innerText="تسجيل رتبة: "+role;
+  document.getElementById("formBox").style.display="block";
+  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+}
+
+function submitForm(){
+  const name=nameInput().trim();
+  const age=ageInput().trim();
+  const roblox=robloxInput().trim();
+  const discord=discordInput().trim();
+  const email=emailInput().trim();
+  const msg=document.getElementById("msg");
+
+  if(!name||!age||!roblox||!discord||!email){
+    msg.style.color="red";
+    msg.innerText="❌ الرجاء تعبئة جميع الحقول";
+    return;
+  }
+
+  const data={currentRole,name,age,roblox,discord,email,time:new Date().toLocaleString()};
+  localStorage.setItem("role_data",JSON.stringify(data));
+
+  fetch(WEBHOOK,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      content:
+`🎖️ تسجيل رتبة
+🏷️ ${currentRole}
+👤 ${name}
+🎂 ${age}
+🎮 ${roblox}
+💬 ${discord}
+📧 ${email}
+⏰ ${data.time}`
+    })
+  });
+
+  msg.style.color="green";
+  msg.innerText="✅ تم إرسال الطلب بنجاح";
+}
+
+function nameInput(){return document.getElementById("name").value}
+function ageInput(){return document.getElementById("age").value}
+function robloxInput(){return document.getElementById("roblox").value}
+function discordInput(){return document.getElementById("discord").value}
+function emailInput(){return document.getElementById("email").value}
+</script>
+
+</body>
+</html>
